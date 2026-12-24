@@ -4,7 +4,7 @@ import { CATEGORIES } from '../../../config/categories'
 import { getMemberName, todayDateString } from '../../../core/utils/calculations'
 import { formDataToExpense, friendlySaveError, initialFormData } from '../../../core/utils/expenseForm'
 import { receiptUpload } from '../../../core/utils/image'
-import { boughtShoppingItems, formWithReceipt, fridgeItemsFrom, inventoryItemsFrom, restockedInventoryItems, reviewItems } from '../receipt'
+import { boughtShoppingItems, formWithReceipt, fridgeItemsFrom, inventoryItemsFrom, receiptLinesFrom, restockedInventoryItems, reviewItems } from '../receipt'
 import ReceiptReview from './ReceiptReview'
 
 // Pass `expense` to edit it; without one the form adds a new expense.
@@ -118,7 +118,11 @@ export default function TransactionForm({
           restockedItems: restockMatches.filter((item) => restockIds.includes(item.id)),
         }
         : undefined
-      await onSubmit(formDataToExpense(formData), fromReceipt)
+      // A scanned expense keeps its receipt's lines, so tapping it later shows what was bought
+      const body = receiptItems
+        ? { ...formDataToExpense(formData), receiptItems: receiptLinesFrom(receiptItems, inventoryGroups) }
+        : formDataToExpense(formData)
+      await onSubmit(body, fromReceipt)
       if (!isEditing) {
         setFormData(initialFormData({ categoryId: defaultCategoryId, payerId: defaultPayer }))
         setReceiptItems(null)

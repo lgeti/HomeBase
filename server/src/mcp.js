@@ -168,6 +168,8 @@ export const createMcpServer = (api, { userId } = {}) => {
     repeats: expense.is_recurring ? expense.recurring_frequency : null,
     // Added automatically by a repeating expense; change the original to change future ones
     isRepeat: Boolean(expense.recurring_source_id),
+    // What was bought, when the expense was added from a scanned receipt
+    ...(Array.isArray(expense.receipt_items) && expense.receipt_items.length ? { receiptItems: expense.receipt_items } : {}),
   })
 
   // The signed-in person's own member id, the payer when none is named

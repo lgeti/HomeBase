@@ -7,6 +7,8 @@ import {
   inventoryGroupOf,
   inventoryItemsFrom,
   PANTRY,
+  receiptAsText,
+  receiptLinesFrom,
   restockedInventoryItems,
   reviewItems,
   SKIP,
@@ -83,5 +85,35 @@ describe('formWithReceipt', () => {
 
   it('keeps the form where the receipt was unreadable', () => {
     assert.deepEqual(formWithReceipt(form, { total: null, date: null, shop: null, categoryId: 'car' }), form)
+  })
+})
+
+describe('receiptLinesFrom', () => {
+  it('keeps each named line with where it was put', () => {
+    const groups = [{ id: 'g1', name: 'Bathroom' }]
+    const lines = receiptLinesFrom([
+      { receiptText: 'MLEKO 1L', name: ' Milk 1 L ', quantity: null, price: 1.19, destination: 'fridge' },
+      { receiptText: 'TESTENINE', name: 'Pasta', quantity: '2', price: 1.5, destination: PANTRY },
+      { receiptText: 'WC PAPIR', name: 'Toilet paper', quantity: '8', price: 3.99, destination: toInventory('g1') },
+      { receiptText: 'VRECKA', name: 'Bag', quantity: null, price: null, destination: SKIP },
+      { receiptText: 'X', name: '  ', quantity: null, price: 1, destination: SKIP },
+    ], groups)
+    assert.deepEqual(lines, [
+      { name: 'Milk 1 L', receiptText: 'MLEKO 1L', quantity: '', price: 1.19, storedIn: 'Fridge' },
+      { name: 'Pasta', receiptText: 'TESTENINE', quantity: '2', price: 1.5, storedIn: 'Pantry' },
+      { name: 'Toilet paper', receiptText: 'WC PAPIR', quantity: '8', price: 3.99, storedIn: 'Bathroom' },
+      { name: 'Bag', receiptText: 'VRECKA', quantity: '', price: null, storedIn: '' },
+    ])
+  })
+})
+
+describe('receiptAsText', () => {
+  it('lists the shop, the date and each item', () => {
+    const text = receiptAsText({
+      description: 'Mercator',
+      date: '2026-12-23',
+      receiptItems: [{ name: 'Milk 1 L', quantity: null }, { name: 'Eggs', quantity: '10' }],
+    })
+    assert.equal(text, 'Mercator, 2026-12-23\n- Milk 1 L\n- Eggs × 10')
   })
 })

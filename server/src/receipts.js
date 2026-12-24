@@ -100,6 +100,24 @@ export const parseReceipt = (answer, today) => {
   return receipt.total || items.length ? receipt : null
 }
 
+// The lines of a scanned receipt, kept with its expense so they can be looked at later.
+// Returns null when there are none, so an expense without a receipt needs no receipt_items column.
+const MAX_RECEIPT_ITEMS = 100
+export const normalizeReceiptItems = (items) => {
+  if (!Array.isArray(items)) return null
+  const lines = items
+    .slice(0, MAX_RECEIPT_ITEMS)
+    .map((item) => ({
+      name: clean(item?.name, 120) || clean(item?.receiptText, 120),
+      receiptText: clean(item?.receiptText, 120) || null,
+      quantity: clean(item?.quantity, 30) || null,
+      price: Number.isFinite(item?.price) && item.price >= 0 ? Math.round(item.price * 100) / 100 : null,
+      storedIn: clean(item?.storedIn, 40) || null,
+    }))
+    .filter((item) => item.name)
+  return lines.length ? lines : null
+}
+
 // Checks the uploaded receipt: { mimeType, data } with base64 data
 export const validateReceiptFile = (file) => {
   if (!file || typeof file.data !== 'string' || !file.data) return 'Add a photo or PDF of the receipt'

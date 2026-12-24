@@ -1,5 +1,6 @@
 import express from 'express'
 import { generateDueRecurringExpenses, normalizeExpense, validateExpense } from '../expenses.js'
+import { normalizeReceiptItems } from '../receipts.js'
 import { sendError } from '../http.js'
 import { nextDueDateAfterEdit, todayUtc } from '../recurring.js'
 import { requireAuth, requireHouseholdMember } from '../middleware.js'
@@ -49,6 +50,10 @@ router.post('/api/households/:householdId/expenses', requireAuth, requireHouseho
 
   if (payerError) return sendError(response, 500, payerError.message)
   if (!payer) return sendError(response, 400, 'The payer must be a member who has joined this household')
+
+  // A scanned receipt's lines are saved only when a new expense is added; editing the expense keeps them
+  const receiptItems = normalizeReceiptItems(request.body.receiptItems)
+  if (receiptItems) expense.receipt_items = receiptItems
 
   const { data, error } = await supabase
     .from('expenses')

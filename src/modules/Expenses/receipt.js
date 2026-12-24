@@ -55,6 +55,29 @@ export const restockedInventoryItems = (items, inventoryItems) => {
   return inventoryItems.filter((item) => item.isRunningLow && foodWords(item.name).some((word) => words.has(word)))
 }
 
+// The receipt's lines as they are kept with the expense: what was bought and where it was put
+export const receiptLinesFrom = (items, inventoryGroups = []) =>
+  items
+    .filter((item) => item.name.trim())
+    .map((item) => ({
+      name: item.name.trim(),
+      receiptText: item.receiptText || '',
+      quantity: item.quantity || '',
+      price: item.price ?? null,
+      storedIn: item.destination === FRIDGE
+        ? 'Fridge'
+        : item.destination === PANTRY
+          ? 'Pantry'
+          : inventoryGroups.find((group) => group.id === inventoryGroupOf(item.destination))?.name || '',
+    }))
+
+// A saved receipt as plain text to share: "Mercator, 23 Dec" then one line per item
+export const receiptAsText = (expense) =>
+  [
+    [expense.description, expense.date].filter(Boolean).join(', '),
+    ...(expense.receiptItems || []).map((item) => `- ${item.name}${item.quantity ? ` × ${item.quantity}` : ''}`),
+  ].filter(Boolean).join('\n')
+
 // The expense form after a scan: only what the receipt actually told us is changed
 export const formWithReceipt = (formData, receipt) => ({
   ...formData,

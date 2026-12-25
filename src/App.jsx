@@ -87,7 +87,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState(() => (hasPendingInvite() || authorizationId ? 'login' : null))
   // Set after creating a household, so the invite step and tips show before the app
   const [isOnboarding, setIsOnboarding] = useState(false)
-  // What the bottom sheet shows: { type: 'expense' | 'item' | 'fridge' | 'recipe' | 'inventory' | 'chore' | 'import', record } with the record being edited, or null
+  // What the bottom sheet shows: { type: 'expense' | 'receipt' | 'item' | 'fridge' | 'recipe' | 'inventory' | 'chore' | 'import', record } with the record being edited, or null
   const [sheet, setSheet] = useState(null)
   const [activeView, setActiveView] = useState('money')
   const [moneyTab, setMoneyTab] = useState('expenses')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { MAX_FILE_BYTES, parseReceipt, validateReceiptFile } from '../src/receipts.js'
+import { MAX_FILE_BYTES, normalizeReceiptItems, parseReceipt, validateReceiptFile } from '../src/receipts.js'
 
 const today = '2026-10-12'
 const answer = {
@@ -65,5 +65,29 @@ describe('validateReceiptFile', () => {
     assert.match(validateReceiptFile({ mimeType: 'text/html', data: 'aGVsbG8=' }), /photo .* or a PDF/)
     assert.match(validateReceiptFile({ mimeType: 'image/png', data: 'not base64!' }), /could not be read/)
     assert.match(validateReceiptFile({ mimeType: 'application/pdf', data: 'A'.repeat(Math.ceil((MAX_FILE_BYTES + 10) * 4 / 3)) }), /too large/)
+  })
+})
+
+describe('normalizeReceiptItems', () => {
+  it('cleans the lines and drops unnamed ones', () => {
+    assert.deepEqual(normalizeReceiptItems([
+      { name: ' Milk  1 L ', receiptText: 'MLEKO 1L', quantity: '', price: 1.194, storedIn: 'Fridge' },
+      { name: '', receiptText: 'SIR GAUDA', quantity: '0.25 kg', price: -2, storedIn: '' },
+      { name: '', receiptText: '' },
+      'not a line',
+    ]), [
+      { name: 'Milk 1 L', receiptText: 'MLEKO 1L', quantity: null, price: 1.19, storedIn: 'Fridge' },
+      { name: 'SIR GAUDA', receiptText: 'SIR GAUDA', quantity: '0.25 kg', price: null, storedIn: null },
+    ])
+  })
+
+  it('is null without lines, so a typed-in expense saves no receipt', () => {
+    assert.equal(normalizeReceiptItems(undefined), null)
+    assert.equal(normalizeReceiptItems([]), null)
+    assert.equal(normalizeReceiptItems([{ name: ' ' }]), null)
+  })
+
+  it('keeps at most 100 lines', () => {
+    assert.equal(normalizeReceiptItems(Array.from({ length: 150 }, (_, i) => ({ name: `Item ${i}` }))).length, 100)
   })
 })

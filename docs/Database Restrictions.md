@@ -8,6 +8,7 @@ This document summarizes the constraints and behavior defined by the SQL scripts
 - `002_multi_member_households.sql` adds authenticated ownership, membership roles/statuses, and invitations.
 - `003_recurring_occurrences.sql` adds `expenses.recurring_source_id` and the unique constraint that makes recurring generation duplicate-safe.
 - `013_link_invitations.sql` ties invitations to a pending member instead of an email address.
+- `015_expense_receipt_items.sql` adds `expenses.receipt_items`, the lines of the scanned receipt an expense was added from (null when it was typed in).
 - `999_reset_application_data.sql` deletes application data for development/testing while preserving the schema, categories, and Supabase Auth users.
 
 Run the numbered scripts in order: `001`, `002`, `003`.

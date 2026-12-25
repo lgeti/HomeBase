@@ -14,6 +14,8 @@ const mapExpense = (expense) => {
     recurringFrequency: expense.recurring_frequency || undefined,
     nextDueDate: expense.next_due_date || undefined,
     isAutoAdded: Boolean(expense.recurring_source_id),
+    // The lines of the scanned receipt it was added from; empty when it was typed in
+    receiptItems: Array.isArray(expense.receipt_items) ? expense.receipt_items : [],
   }
 }
 

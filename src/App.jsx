@@ -25,6 +25,7 @@ import ConnectAppScreen from './modules/Auth/pages/ConnectAppScreen'
 import ChoreForm from './modules/Chores/components/ChoreForm'
 import ChoresView from './modules/Chores/pages/ChoresView'
 import SetNewPassword from './modules/Auth/pages/SetNewPassword'
+import ReceiptDetails from './modules/Expenses/components/ReceiptDetails'
 import TransactionForm from './modules/Expenses/components/TransactionForm'
 import MoneyView from './modules/Expenses/pages/MoneyView'
 import FridgeItemForm from './modules/Fridge/components/FridgeItemForm'
@@ -86,7 +87,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState(() => (hasPendingInvite() || authorizationId ? 'login' : null))
   // Set after creating a household, so the invite step and tips show before the app
   const [isOnboarding, setIsOnboarding] = useState(false)
-  // What the bottom sheet shows: { type: 'expense' | 'item' | 'fridge' | 'recipe' | 'inventory' | 'chore' | 'import', record } with the record being edited, or null
+  // What the bottom sheet shows: { type: 'expense' | 'receipt' | 'item' | 'fridge' | 'recipe' | 'inventory' | 'chore' | 'import', record } with the record being edited, or null
   const [sheet, setSheet] = useState(null)
   const [activeView, setActiveView] = useState('money')
   const [moneyTab, setMoneyTab] = useState('expenses')
@@ -420,7 +421,7 @@ export default function App() {
             expenses={expenses}
             members={members}
             joinedMembers={joinedMembers}
-            onEditExpense={(expense) => setSheet({ type: 'expense', record: expense })}
+            onEditExpense={(expense) => setSheet({ type: expense.receiptItems?.length ? 'receipt' : 'expense', record: expense })}
             onDeleteExpense={deleteExpense}
             onCategoryChange={setSelectedCategoryId}
           />
@@ -485,6 +486,14 @@ export default function App() {
             onSubmit={handleSaveItem}
             onDelete={handleDeleteItem}
             onCancel={closeSheet}
+          />
+        ) : sheet?.type === 'receipt' ? (
+          <ReceiptDetails
+            key={sheet.record.id}
+            expense={sheet.record}
+            members={members}
+            onEdit={() => setSheet({ type: 'expense', record: sheet.record })}
+            onClose={closeSheet}
           />
         ) : sheet?.type === 'expense' ? (
           <TransactionForm

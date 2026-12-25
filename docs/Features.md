@@ -25,6 +25,7 @@
 - Open shopping list items that match what was bought are offered for ticking off in the same step
 - Inventory items marked running low that the receipt restocks are offered under **Mark restocked** (ticked by default), which clears their running-low flag
 - On Add: the expense is saved, lines go to the fridge or pantry (no expiry date; add one later) or the inventory (with the line's price and the receipt date), and the chosen shopping items are marked bought
+- The expense keeps the receipt's lines (name, printed text, quantity, price and where each went). Its row shows "12 items", and tapping it lists them, with **Share list** (sends the list as text, or copies it) and **Edit expense**. Typed-in expenses open the form directly; receipts scanned before this was added have no lines
 - Photos are shrunk in the browser before upload and PDFs are sent as they are (at most 5 MB); neither is kept or logged; dates in the future or over a year old are ignored; a photo that isn't a readable receipt leaves the form as it was
 - Needs `GEMINI_API_KEY` on the API server, like recipe suggestions; limited to 20 scans per household per hour
 

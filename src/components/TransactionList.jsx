@@ -65,12 +65,12 @@ export default function TransactionList({ transactions, onEdit, onDelete, member
             key={transaction.id}
             className="group flex items-center gap-3 bg-hb-surface px-3.5 py-3 rounded-2xl border border-hb-border"
           >
-            {/* Tapping the row opens it for editing; the delete button stays outside it */}
+            {/* Tapping the row opens it (a receipt's items, or the form); the delete button stays outside it */}
             <button
               type="button"
               onClick={() => onEdit(transaction)}
               className="flex flex-1 min-w-0 items-center gap-3 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-primary"
-              aria-label={`Edit ${transaction.description || category?.name}, ${formatCurrency(transaction.amount)}`}
+              aria-label={`${transaction.receiptItems?.length ? 'Open' : 'Edit'} ${transaction.description || category?.name}, ${formatCurrency(transaction.amount)}`}
             >
               <CategoryIcon category={category} size={20} tile="h-10 w-10 rounded-xl" />
 
@@ -83,6 +83,12 @@ export default function TransactionList({ transactions, onEdit, onDelete, member
                   <p className="flex items-center gap-1 text-[11px] font-semibold text-hb-primary">
                     <Icon name="repeat" size={12} strokeWidth={2.2} />
                     {FREQUENCY_LABELS[transaction.recurringFrequency] || 'Monthly'}
+                  </p>
+                )}
+                {transaction.receiptItems?.length > 0 && (
+                  <p className="flex items-center gap-1 text-[11px] text-hb-text2">
+                    <Icon name="receipt" size={12} strokeWidth={2.2} />
+                    {transaction.receiptItems.length === 1 ? '1 item' : `${transaction.receiptItems.length} items`}
                   </p>
                 )}
                 {transaction.isAutoAdded && (
